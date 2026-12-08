@@ -1,0 +1,36 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: campusly
+      MYSQL_USER: campusly
+      MYSQL_PASSWORD: ${DB_PASSWORD:-campusly_dev}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_root_dev}
+    volumes:
+      - campusly_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  app:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/campusly?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: campusly
+      DB_PASSWORD: ${DB_PASSWORD:-campusly_dev}
+      JWT_SECRET: ${JWT_SECRET:-campusly-local-development-signing-secret-change-before-deploy-2026}
+      UPLOAD_DIR: /app/uploads
+      PORT: 8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - campusly_uploads:/app/uploads
+    restart: unless-stopped
+volumes:
+  campusly_mysql:
+  campusly_uploads:

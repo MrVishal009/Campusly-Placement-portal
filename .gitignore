@@ -1,0 +1,16 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Build output and local tools
+target/
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+
+# Uploaded resumes are private user data; never commit them
+/uploads/*
+!/uploads/.gitkeep
